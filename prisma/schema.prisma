@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  applications Application[]
+
+  @@map("users")
+}
+
+enum AppStatus {
+  applied
+  screening
+  interview
+  offer
+  accepted
+  rejected
+  ghosted
+
+  @@map("app_status")
+}
+
+enum AppSource {
+  linkedin
+  indeed
+  company_site
+  referral
+  other
+
+  @@map("app_source")
+}
+
+model Application {
+  id            String          @id @default(uuid())
+  userId        String          @map("user_id")
+  company       String
+  title         String
+  status        AppStatus       @default(applied)
+  source        AppSource       @default(other)
+  url           String?
+  salaryMin     Int?            @map("salary_min")
+  salaryMax     Int?            @map("salary_max")
+  notes         String?
+  resumeVersion String?         @map("resume_version")
+  appliedAt     DateTime        @default(now()) @map("applied_at") @db.Date
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  statusHistory StatusHistory[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([appliedAt(sort: Desc)])
+  @@map("applications")
+}
+
+model StatusHistory {
+  id            String      @id @default(uuid())
+  applicationId String      @map("application_id")
+  fromStatus    AppStatus?  @map("from_status")
+  toStatus      AppStatus   @map("to_status")
+  changedAt     DateTime    @default(now()) @map("changed_at")
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("status_history")
+}

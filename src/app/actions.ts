@@ -141,3 +141,11 @@ export async function createApplicationFromResume(data: {
 export async function signOut() {
   await authSignOut({ redirectTo: '/login' })
 }
+
+export async function updateUserName(name: string) {
+  const userId = await getUserId()
+  const trimmed = name.trim()
+  await prisma.user.update({ where: { id: userId }, data: { name: trimmed || null } })
+  revalidatePath('/settings')
+  return trimmed
+}

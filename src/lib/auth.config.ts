@@ -11,12 +11,23 @@ export const authConfig = {
       if (isAuthPage) return true
       return isLoggedIn
     },
-    jwt({ token, user }: { token: any; user: any }) {
-      if (user) token.id = user.id
+    jwt({ token, user, trigger, session }: { token: any; user: any; trigger?: string; session?: any }) {
+      if (user) {
+        token.id = user.id
+        token.name = user.name
+      }
+      // Triggered by the client calling useSession().update({ name }) after a settings save —
+      // the JWT is otherwise stateless and would keep showing the old name until re-login.
+      if (trigger === 'update' && session?.name !== undefined) {
+        token.name = session.name
+      }
       return token
     },
     session({ session, token }: { session: any; token: any }) {
-      if (session.user) session.user.id = token.id as string
+      if (session.user) {
+        session.user.id = token.id as string
+        session.user.name = token.name as string | null
+      }
       return session
     },
   },

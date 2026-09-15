@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { STATUS_CONFIG, STATUSES, SOURCE_LABELS, SOURCES } from '@/lib/constants'
 
-export function Filters() {
+export function Filters({ basePath = '/dashboard' }: { basePath?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') || '')
@@ -20,8 +20,8 @@ export function Filters() {
     } else {
       params.delete(key)
     }
-    router.push(`/dashboard?${params.toString()}`)
-  }, [router, searchParams])
+    router.push(`${basePath}?${params.toString()}`)
+  }, [router, searchParams, basePath])
 
   return (
     <div className="flex flex-col sm:flex-row gap-2">
